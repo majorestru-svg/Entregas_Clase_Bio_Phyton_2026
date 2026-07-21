@@ -185,6 +185,71 @@ body {
   text-align: center;
   padding: 40px;
 }
+
+/* Estilos específicos para el panel de introducción */
+.intro-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-bg);
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+  padding: 40px;
+  text-align: center;
+}
+
+.intro-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 3px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: var(--accent);
+  margin-bottom: 24px;
+}
+
+.intro-content h2 {
+  font-size: 2rem;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.intro-content .subtitle {
+  font-size: 1.1rem;
+  color: var(--accent);
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+.intro-content .detail {
+  font-size: 0.95rem;
+  color: var(--text-dim);
+  margin: 4px 0;
+}
+
+.intro-divider {
+  width: 60px;
+  height: 3px;
+  background: var(--accent);
+  margin: 20px auto;
+  border-radius: 4px;
+}
+
+.intro-badge {
+  display: inline-block;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  margin-top: 12px;
+}
 </style>
 </head>
 <body>
@@ -199,11 +264,20 @@ body {
  
   <script>
     const TOTAL_ENTREGAS = 17;
- 
     const tabsEl = document.getElementById("tabs");
     const contentEl = document.getElementById("content");
- 
+
+    // Construir pestañas: Introducción + entregas
     function buildTabs() {
+      // Pestaña Introducción (sin número)
+      const introBtn = document.createElement("button");
+      introBtn.className = "tab-btn";
+      introBtn.dataset.tab = "intro";
+      introBtn.innerHTML = `📖 Introducción`;
+      introBtn.addEventListener("click", () => activateTab("intro"));
+      tabsEl.appendChild(introBtn);
+
+      // Pestañas de entregas
       for (let i = 1; i <= TOTAL_ENTREGAS; i++) {
         const btn = document.createElement("button");
         btn.className = "tab-btn";
@@ -213,62 +287,96 @@ body {
         tabsEl.appendChild(btn);
       }
     }
- 
+
     function buildPanels() {
+      // Panel de Introducción
+      const introPanel = document.createElement("section");
+      introPanel.className = "panel";
+      introPanel.id = "panel-intro";
+      introPanel.innerHTML = `
+        <div class="intro-content">
+          <div class="intro-avatar">👩‍🔬</div>
+          <h2>María José Restrepo</h2>
+          <p class="subtitle">Estudiante de Biología</p>
+          <div class="intro-divider"></div>
+          <p class="detail">📚 Universidad CES</p>
+          <p class="detail">🧬 BIO 2026</p>
+          <span class="intro-badge">🐍 Bio-Python</span>
+          <p style="margin-top: 20px; color: var(--text-dim); font-size: 0.9rem; max-width: 400px;">
+            Apasionada por la intersección entre la biología y la programación. 
+            Explorando el análisis de datos biológicos con Python.
+          </p>
+        </div>
+      `;
+      contentEl.appendChild(introPanel);
+
+      // Paneles de entregas
       for (let i = 1; i <= TOTAL_ENTREGAS; i++) {
         const panel = document.createElement("section");
         panel.className = "panel";
         panel.id = `panel-${i}`;
  
-        if (i === 1) {
-          panel.innerHTML = `
-            <div class="panel-header">
-              <h2>Entrega 1</h2>
-              <p>Visualización embebida: semana1.pdf</p>
-            </div>
-            <div class="pdf-wrapper">
-              <embed src="semana1.pdf" type="application/pdf" />
-            </div>
-            <div class="pdf-fallback">
-              Si el PDF no se visualiza correctamente, puedes <a href="semana1.pdf" target="_blank" rel="noopener">abrirlo en una nueva pestaña</a>.
-            </div>
-          `;
-        } else {
-          panel.innerHTML = `
-            <div class="panel-header">
-              <h2>Entrega ${i}</h2>
-              <p>Contenido pendiente por agregar</p>
-            </div>
-            <div class="empty-card">Aún no se ha añadido contenido para esta entrega.</div>
-          `;
-        }
+        const pdfPath = `semana${i}.pdf`;
+        
+        panel.innerHTML = `
+          <div class="panel-header">
+            <h2>Entrega ${i}</h2>
+            <p>Visualización embebida: semana${i}.pdf</p>
+          </div>
+          <div class="pdf-wrapper">
+            <embed src="${pdfPath}" type="application/pdf" />
+          </div>
+          <div class="pdf-fallback">
+            Si el PDF no se visualiza correctamente, puedes <a href="${pdfPath}" target="_blank" rel="noopener">abrirlo en una nueva pestaña</a>.
+          </div>
+        `;
  
         contentEl.appendChild(panel);
       }
     }
- 
-    function activateTab(n) {
+
+    function activateTab(id) {
+      // Actualizar botones activos
       document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", Number(btn.dataset.tab) === n);
+        const isActive = String(btn.dataset.tab) === String(id);
+        btn.classList.toggle("active", isActive);
       });
+
+      // Actualizar paneles activos
       document.querySelectorAll(".panel").forEach((panel) => {
-        panel.classList.toggle("active", panel.id === `panel-${n}`);
+        const panelId = panel.id.replace("panel-", "");
+        const isActive = String(panelId) === String(id);
+        panel.classList.toggle("active", isActive);
       });
-      window.location.hash = `entrega-${n}`;
+
+      // Actualizar hash (para navegación)
+      if (id === "intro") {
+        window.location.hash = "introduccion";
+      } else {
+        window.location.hash = `entrega-${id}`;
+      }
     }
- 
+
     function init() {
       buildTabs();
       buildPanels();
- 
-      const hashMatch = window.location.hash.match(/entrega-(\d+)/);
-      const initial = hashMatch && Number(hashMatch[1]) >= 1 && Number(hashMatch[1]) <= TOTAL_ENTREGAS
-        ? Number(hashMatch[1])
-        : 1;
- 
-      activateTab(initial);
+
+      // Leer hash para determinar pestaña inicial
+      const hash = window.location.hash;
+      let initialId = 1; // por defecto entrega 1
+
+      if (hash === "#introduccion") {
+        initialId = "intro";
+      } else {
+        const hashMatch = hash.match(/entrega-(\d+)/);
+        if (hashMatch && Number(hashMatch[1]) >= 1 && Number(hashMatch[1]) <= TOTAL_ENTREGAS) {
+          initialId = Number(hashMatch[1]);
+        }
+      }
+
+      activateTab(initialId);
     }
- 
+
     init();
   </script>
 </body>
